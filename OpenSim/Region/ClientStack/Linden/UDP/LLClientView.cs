@@ -8627,6 +8627,10 @@ namespace OpenSim.Region.ClientStack.LindenUDP
             if(c.OnMoneyTransferRequest is null)
                 return;
             MoneyTransferRequestPacket money = (MoneyTransferRequestPacket)Pack;
+            // the payer is named in the packet: it can only be this client's own agent
+            if (money.AgentData.SessionID.NotEqual(c.m_sessionId) || money.AgentData.AgentID.NotEqual(c.m_agentId) ||
+                    money.MoneyData.SourceID.NotEqual(c.m_agentId))
+                return;
             c.OnMoneyTransferRequest?.Invoke(money.MoneyData.SourceID, money.MoneyData.DestID,
                                             money.MoneyData.Amount, money.MoneyData.TransactionType,
                                             Util.FieldToString(money.MoneyData.Description));
@@ -11126,6 +11130,9 @@ namespace OpenSim.Region.ClientStack.LindenUDP
         private static void HandleGodKickUser(LLClientView c, Packet Pack)
         {
             GodKickUserPacket gkupack = (GodKickUserPacket)Pack;
+            // the god is named in the packet: it can only be this client's own agent
+            if (gkupack.UserInfo.GodSessionID.NotEqual(c.m_sessionId) || gkupack.UserInfo.GodID.NotEqual(c.m_agentId))
+                return;
             c.OnGodKickUser?.Invoke(gkupack.UserInfo.GodID, gkupack.UserInfo.AgentID, gkupack.UserInfo.KickFlags, gkupack.UserInfo.Reason);
         }
         #endregion GodPackets
